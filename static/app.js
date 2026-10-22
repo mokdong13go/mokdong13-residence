@@ -18,11 +18,11 @@ function renderGroup(group) {
   if (!group || !group.length) return '';
   const rows = group.map(r => `
     <tr class="${r.대표자 === 'O' ? 'rep-row' : ''}">
+      <td>${esc(r.dong_ho)}</td>
       <td>${esc(r.이름)}</td>
       <td>${esc(r.대표자)}</td>
       <td class="wrap-cell">${esc(r.실거주지)}</td>
       <td>${esc(r.우편번호)}</td>
-      <td>${esc(r.dong_ho)}</td>
     </tr>`).join('');
   return `
     <div class="group-title">동일 조합원연번 전체 소유자 목록</div>
@@ -30,8 +30,8 @@ function renderGroup(group) {
       <table class="group-table">
         <thead>
           <tr>
-            <th>이름</th><th>대표자</th>
-            <th>실거주지</th><th>우편번호</th><th>소유지 동-호</th>
+            <th>소유지 동-호</th><th>이름</th><th>대표자</th>
+            <th>실거주지</th><th>우편번호</th>
           </tr>
         </thead>
         <tbody>${rows}</tbody>
