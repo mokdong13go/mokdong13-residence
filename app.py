@@ -559,10 +559,20 @@ def resolve_residence_for_group(group, fallback=None):
     }
 
 
+def _dong_ho_sort_key(r):
+    """소유지 동-호 정렬용 키. 동, 호 각각 숫자 우선(오름차순), 비숫자/빈값은 뒤로."""
+    def part(v):
+        s = str(v or "").strip()
+        if s.isdigit():
+            return (0, int(s), "")
+        return (1, 0, s)
+    return (part(r.get("동")), part(r.get("호")))
+
+
 def _format_group(group):
-    """하단 표: 소유지 동-호, 이름, 소유형태, 다물권자, 대표자, 실거주지, 우편번호"""
+    """하단 표: 소유지 동-호(정렬), 이름, 소유형태, 다물권자, 대표자, 실거주지, 우편번호"""
     out = []
-    for r in group:
+    for r in sorted(group, key=_dong_ho_sort_key):
         out.append({
             "dong_ho": f"{r['동']}-{r['호']}",
             "이름": r["이름"],
