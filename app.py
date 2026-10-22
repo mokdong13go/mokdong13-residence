@@ -14,7 +14,6 @@ import json
 import re
 import time
 import base64
-import hashlib
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone, timedelta
@@ -77,8 +76,6 @@ app.config["MAX_CONTENT_LENGTH"] = 50 * 1024 * 1024  # 50MB
 #   - DATA_KEY: 정식 Fernet 키 또는 임의 패스프레이즈(PBKDF2로 파생)
 #   - 미설정 시: 개발 편의를 위해 평문 저장으로 동작(경고 출력)
 _DATA_KEY_RAW = os.environ.get("DATA_KEY", "")
-# 로그 개인정보 해시용 솔트 (없으면 DATA_KEY 또는 시크릿키에서 파생)
-_LOG_SALT = os.environ.get("LOG_SALT", _DATA_KEY_RAW or app.secret_key).encode("utf-8")
 
 
 def _derive_fernet(raw):
@@ -115,39 +112,16 @@ if _fernet is None:
 # ---------------------------------------------------------------------------
 # 접속/조회 로그
 # ---------------------------------------------------------------------------
-def _hash_pii(value):
-    """민감 식별정보(주민/사업자번호 앞6자리 등)를 해시마스킹.
-    원문은 로그에 남기지 않고, 솔트를 섞은 SHA-256 앞 12자리만 남긴다."""
-    v = (value or "").strip()
-    if not v:
-        return ""
-    h = hashlib.sha256(_LOG_SALT + v.encode("utf-8")).hexdigest()
-    return "h:" + h[:12]
-
-
-def _client_ip():
-    """프록시 뒤에 있을 수 있으므로 X-Forwarded-For 우선."""
-    xff = request.headers.get("X-Forwarded-For", "")
-    if xff:
-        return xff.split(",")[0].strip()
-    return request.remote_addr or ""
-
-
 def write_log(event, **fields):
     """
-    접속/조회 로그 1건을 JSONL로 기록.
-    - 이름·동·호: 원문 그대로 기록
-    - 주민/사업자번호 앞6자리(birth6): 해시마스킹하여 기록(원문 미저장)
+    접속/조회 로그 1건을 JSONL로 기록 (최소 정보 원칙).
+    - 개인 식별정보(이름·앞6자리)와 IP는 기록하지 않음
+    - 동·호 등 호출부가 넘긴 필드만 그대로 기록
     """
     entry = {
         "ts": datetime.now(KST).strftime("%Y-%m-%d %H:%M:%S"),
         "event": event,
-        "ip": _client_ip(),
-        "ua": (request.headers.get("User-Agent", "") or "")[:200],
     }
-    # birth6 는 반드시 해시마스킹
-    if "birth6" in fields:
-        entry["birth6_hash"] = _hash_pii(fields.pop("birth6"))
     entry.update(fields)
     try:
         with open(ACCESS_LOG, "a", encoding="utf-8") as f:
@@ -791,13 +765,11 @@ def api_lookup():
     birth6 = payload.get("birth6", "")
     result = lookup(records, dong, ho, name, birth6)
 
-    # 조회 로그 기록 (이름·동·호는 원문, 앞6자리는 해시마스킹)
+    # 조회 로그 기록 (최소 정보: 동·호·성공여부만. 이름/앞6자리/정확도/IP 미기록)
     write_log(
         "lookup",
-        dong=dong, ho=ho, name=name, birth6=birth6,
+        dong=dong, ho=ho,
         ok=bool(result.get("ok")),
-        accuracy=result.get("accuracy", ""),
-        message=("" if result.get("ok") else result.get("message", "")),
     )
     return jsonify(result)
 

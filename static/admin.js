@@ -166,9 +166,6 @@ async function loadLogs() {
     const okTxt = l.ok === false
       ? '<span style="color:#b42318">실패</span>'
       : '<span style="color:#1a7f4b">성공</span>';
-    const note = l.accuracy || l.message
-      || (l.filename ? `${esc(l.filename)} (${l.count}건)` : '')
-      || (l.count != null ? `${l.count}건` : '');
     return `
     <tr>
       <td>${esc(l.ts)}</td>
@@ -176,10 +173,6 @@ async function loadLogs() {
       <td>${okTxt}</td>
       <td>${esc(l.dong)}</td>
       <td>${esc(l.ho)}</td>
-      <td>${esc(l.name)}</td>
-      <td class="wrap-cell">${esc(note)}</td>
-      <td class="mono">${esc(l.birth6_hash)}</td>
-      <td class="mono">${esc(l.ip)}</td>
     </tr>`;
   }).join('');
 
