@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>실거주지 지도 · 목동13단지</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <!-- Leaflet (오픈소스 지도, API 키 불필요) -->
+  <link rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+        crossorigin="">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+          crossorigin=""></script>
+</head>
+<body>
+  <div class="wrap wide">
+    <header class="site-header admin-header">
+      <div>
+        <h1>실거주지 지도</h1>
+        <p class="sub">GPT 상담 정리 파일의 실거주지(변경주소)를 도로명주소로 변환해 지도에 표시합니다.</p>
+      </div>
+      <div class="header-actions">
+        <a href="{{ url_for('index') }}" class="btn ghost">소유자 페이지</a>
+      </div>
+    </header>
+
+    {% if not has_key %}
+      <div class="notice warn">
+        VWorld API 키가 설정되지 않아 주소→좌표 변환이 동작하지 않습니다.
+        서버 환경변수 <code>VWORLD_KEY</code>를 설정해 주세요. (무료 발급: vworld.kr)
+      </div>
+    {% endif %}
+
+    <section class="card">
+      <div id="map-stats" class="muted">상담 주소 {{ total }}건을 불러올 준비가 되었습니다.</div>
+      <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+        <button id="load-btn" class="btn primary" {% if not has_key %}disabled{% endif %}>
+          주소 변환 &amp; 지도 표시
+        </button>
+        <span class="muted" id="load-hint">처음 변환 시 건수에 따라 시간이 걸릴 수 있습니다(결과는 캐시됩니다).</span>
+      </div>
+    </section>
+
+    <section class="card" style="padding:0; overflow:hidden;">
+      <div id="map" style="height:520px; width:100%;"></div>
+    </section>
+
+    <section class="card">
+      <h2>변환 결과 목록</h2>
+      <div class="filters">
+        <input type="text" id="f-q" placeholder="동-호·이름·주소 검색" class="filter-input">
+        <label class="muted" style="display:flex;align-items:center;gap:6px;">
+          <input type="checkbox" id="f-fail"> 변환 실패만
+        </label>
+      </div>
+      <div class="table-scroll">
+        <table class="data-table" id="pt-table">
+          <thead>
+            <tr>
+              <th>동-호수</th><th>소유자명</th><th>GPT 주소(원문)</th>
+              <th>도로명 변환</th><th>좌표</th><th>비고</th><th>조사자</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <a href="{{ url_for('index') }}" class="admin-link">← 소유자 페이지로</a>
+    </footer>
+  </div>
+
+  <script src="{{ url_for('static', filename='map.js') }}"></script>
+</body>
+</html>

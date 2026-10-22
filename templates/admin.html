@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>관리자 · 목동13단지</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="wrap wide">
+    <header class="site-header admin-header">
+      <h1>관리자 페이지</h1>
+      <div class="header-actions">
+        <a href="{{ url_for('index') }}" class="btn ghost">소유자 페이지</a>
+        <a href="{{ url_for('map_page') }}" class="btn ghost">실거주지 지도</a>
+        <a href="{{ url_for('admin_logout') }}" class="btn ghost">로그아웃</a>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2>엑셀 소스 데이터 업로드</h2>
+      <p class="muted">
+        현재 등록된 데이터:
+        {% if count %}
+          <strong>{{ meta.filename }}</strong> · {{ count }}건
+          {% if meta.uploaded_at %}· 업데이트 {{ meta.uploaded_at }}{% endif %}
+        {% else %}
+          <span class="warn-text">없음</span>
+        {% endif %}
+      </p>
+      <form id="upload-form" class="upload-form">
+        <input type="file" id="file" name="file" accept=".xlsx,.xlsm">
+        <button type="submit" class="btn primary">업로드</button>
+      </form>
+      <div id="upload-result"></div>
+    </section>
+
+    <section class="card">
+      <h2>조회 결과 엑셀 다운로드</h2>
+      <p class="muted">
+        조합원연번별로, 소유자 페이지에서 조회되는 것과 동일한 로직으로
+        <strong>대표자명 · 실거주지 주소 · 우편번호 · 정확도</strong>를 산출해 엑셀로 내려받습니다.
+        (시행자 지정 'O'가 포함된 조합원연번만 대상)
+      </p>
+      <a href="{{ url_for('admin_download') }}" class="btn primary"
+         {% if not count %}style="pointer-events:none;opacity:.5"{% endif %}>
+        전체 결과 엑셀 다운로드
+      </a>
+    </section>
+
+    <section class="card">
+      <h2>소스 데이터 열람 / 필터</h2>
+      <div class="filters">
+        <input type="text" id="f-q" placeholder="이름·호·주소 검색" class="filter-input">
+        <select id="f-dong" class="filter-input"><option value="">동 전체</option></select>
+        <select id="f-si" class="filter-input">
+          <option value="">시행자지정 전체</option>
+          <option value="O">O</option>
+          <option value="X">X</option>
+        </select>
+        <select id="f-dae" class="filter-input">
+          <option value="">조합원대표 전체</option>
+          <option value="O">O</option>
+          <option value="X">X</option>
+        </select>
+        <button id="f-reset" class="btn ghost">초기화</button>
+      </div>
+      <div id="data-info" class="muted"></div>
+      <div class="table-scroll">
+        <table id="data-table" class="data-table">
+          <thead>
+            <tr>
+              <th>시행자지정</th><th>조합원대표</th><th>조합원연번</th>
+              <th>동</th><th>호</th><th>이름</th>
+              <th>소유형태</th><th>다물권자</th><th>대표자</th>
+              <th>실거주지</th><th>우편번호</th><th>등기상주소</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <button id="prev-page" class="btn ghost">이전</button>
+        <span id="page-label"></span>
+        <button id="next-page" class="btn ghost">다음</button>
+      </div>
+    </section>
+    <section class="card">
+      <h2>접속 / 조회 로그</h2>
+      <p class="muted">
+        소유자 조회·관리자 로그인·업로드·다운로드 이력입니다.
+        이름·동·호는 원문으로 남기고,
+        <strong>생년월일/사업자번호 앞 6자리는 해시마스킹</strong>되어 원문이 저장되지 않습니다.
+        <span id="log-enc" class="muted"></span>
+      </p>
+      <div class="filters">
+        <select id="log-event" class="filter-input">
+          <option value="">전체 이벤트</option>
+          <option value="lookup">소유자 조회</option>
+          <option value="admin_login">관리자 로그인</option>
+          <option value="upload">데이터 업로드</option>
+          <option value="download">결과 다운로드</option>
+        </select>
+        <button id="log-refresh" class="btn ghost">새로고침</button>
+      </div>
+      <div id="log-info" class="muted"></div>
+      <div class="table-scroll">
+        <table id="log-table" class="data-table">
+          <thead>
+            <tr>
+              <th>시각(KST)</th><th>이벤트</th><th>결과</th>
+              <th>동</th><th>호</th><th>이름</th>
+              <th>정확도/비고</th><th>앞6자리(해시)</th><th>IP</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script src="{{ url_for('static', filename='admin.js') }}"></script>
+</body>
+</html>

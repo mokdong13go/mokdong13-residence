@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>관리자 로그인 · 목동13단지</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="wrap narrow">
+    <header class="site-header">
+      <h1>관리자 로그인</h1>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, msg in messages %}
+        <div class="notice {{ 'warn' if category == 'error' else '' }}">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <section class="card">
+      <form method="post" action="{{ url_for('admin') }}" class="lookup-form">
+        <div class="field">
+          <label for="password">비밀번호</label>
+          <input type="password" id="password" name="password" autofocus autocomplete="current-password">
+        </div>
+        <button type="submit" class="btn primary">로그인</button>
+      </form>
+    </section>
+
+    <footer class="site-footer">
+      <a href="{{ url_for('index') }}" class="admin-link">← 소유자 페이지로</a>
+    </footer>
+  </div>
+</body>
+</html>
